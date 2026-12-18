@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Урилга — ЭХЭМҮТ Дэмжих үйлчилгээний алба, тасгууд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1612;
+      font-family: 'Montserrat', sans-serif;
+      color: #fdf6e3;
+    }
+
+    /* ========== 1-Р ДЭЛГЭЦ: ВИДЕО НҮҮР ========== */
+    #cover {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: #0b1612;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #cover.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #heroVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    .cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(10, 20, 15, 0.25) 0%, rgba(5, 10, 8, 0.65) 100%);
+      z-index: -1;
+    }
+
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 7vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #f7e3a6;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+      margin-bottom: 36px;
+      letter-spacing: 0.5px;
+      max-width: 600px;
+    }
+
+    .open-btn {
+      appearance: none;
+      border: 1.5px solid #e6c675;
+      background: rgba(15, 28, 22, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #f7e3a6;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 15px 38px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .open-btn:hover,
+    .open-btn:active {
+      background: #e6c675;
+      color: #102018;
+      transform: translateY(-2px);
+    }
+
+    /* ========== 2-Р ДЭЛГЭЦ: УРИЛГЫН АГУУЛГА ========== */
+    #invitation {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      background-image: url('bg.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+    }
+
+    #invitation.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .invite-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(8, 16, 12, 0.52) 0%,
+        rgba(8, 16, 12, 0.68) 50%,
+        rgba(8, 16, 12, 0.58) 100%
+      );
+      z-index: -1;
+    }
+
+    .invite-content {
+      max-width: 560px;
+      width: 100%;
+      padding: 10px 8px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .invite-line {
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
+      font-weight: 400;
+      line-height: 1.7;
+      color: #f8f2e4;
+      margin-bottom: 10px;
+    }
+
+    .invite-org {
+      font-size: clamp(1.05rem, 4vw, 1.3rem);
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #f7e3a6;
+      text-transform: uppercase;
+      line-height: 1.5;
+      margin: 14px 0 18px;
+    }
+
+    .divider {
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #e6c675, transparent);
+      margin: 22px auto;
+    }
+
+    .invite-meta {
+      font-size: clamp(1rem, 3.8vw, 1.15rem);
+      font-weight: 500;
+      line-height: 1.75;
+      color: #f7e3a6;
+      margin-bottom: 24px;
+    }
+
+    .invite-footer {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.25rem, 4.5vw, 1.5rem);
+      font-style: italic;
+      color: #f8f2e4;
+    }
+
+    /* ========== ДУУ ХААХ/НЭЭХ ТОВЧ ========== */
+    #musicToggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 198, 117, 0.7);
+      background: rgba(12, 22, 17, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #f7e3a6;
+      font-size: 18px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    #musicToggle.show {
+      display: flex;
+    }
+
+    #musicToggle:hover {
+      background: rgba(230, 198, 117, 0.25);
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Арын хөгжим -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="happy_new_year.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Дуу удирдах товч -->
+  <button id="musicToggle" aria-label="Дуу нээх/хаах" title="Дуу нээх/хаах">🔊</button>
+
+  <!-- 1-р дэлгэц: Видео + Нээх товч -->
+  <section id="cover">
+    <video id="heroVideo" autoplay muted loop playsinline>
+      <source src="hero.mp4" type="video/mp4" />
+    </video>
+    <div class="cover-overlay"></div>
+    <h1 class="cover-title">Шинэ жилийн баярын<br />мэнд хүргэе</h1>
+    <button id="openBtn" class="open-btn">Урилга нээх</button>
+  </section>
+
+  <!-- 2-р дэлгэц: Зураг + Цэвэрхэн текст -->
+  <main id="invitation">
+    <div class="invite-overlay"></div>
+    <div class="invite-content">
+      <p class="invite-line">
+        Эрхэм хүндэт та бүхнийг<br />
+        Эх хүүхдийн эрүүл мэндийн үндэсний төвийн
+      </p>
+
+      <p class="invite-org">
+        ДЭМЖИХ ҮЙЛЧИЛГЭЭНИЙ АЛБА,<br />ТАСГУУДЫН
+      </p>
+
+      <p class="invite-line">
+        2026 оны тайлангийн хуралд<br />
+        хүрэлцэн ирэхийг урьж байна.
+      </p>
+
+      <div class="divider"></div>
+
+      <p class="invite-meta">
+        2026.12.22 &nbsp;|&nbsp; 14:30 цагт<br />
+        "Чингис хаан" хурлын танхимд
+      </p>
+
+      <p class="invite-footer">Хүндэтгэн урьсан:</p>
+    </div>
+  </main>
+
+  <script>
+    const cover = document.getElementById('cover');
+    const invitation = document.getElementById('invitation');
+    const openBtn = document.getElementById('openBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggle = document.getElementById('musicToggle');
+
+    let isPlaying = false;
+
+    openBtn.addEventListener('click', () => {
+      cover.classList.add('hidden');
+      invitation.classList.add('visible');
+      musicToggle.classList.add('show');
+
+      bgMusic.volume = 0.75;
+      bgMusic.play()
+        .then(() => {
+          isPlaying = true;
+          musicToggle.textContent = '🔊';
+        })
+        .catch(() => {
+          isPlaying = false;
+          musicToggle.textContent = '🔇';
+        });
+    });
+
+    musicToggle.addEventListener('click', () => {
+      if (isPlaying) {
+        bgMusic.pause();
+        isPlaying = false;
+        musicToggle.textContent = '🔇';
+      } else {
+        bgMusic.play();
+        isPlaying = true;
+        musicToggle.textContent = '🔊';
+      }
+    });
+  </script>
+</body>
+</html>
